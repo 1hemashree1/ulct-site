@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    
+    // Submissions Security
+    match /submissions/{submissionId} {
+      function isValidSubmission(data) {
+        return data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 200 &&
+               data.email is string && data.email.size() > 0 && data.email.size() <= 200 &&
+               data.claimType in ['UCC1', 'KC Claim', 'Trust Formation', 'Other'] &&
+               data.createdAt == request.time &&
+               (data.userId == null || data.userId == request.auth.uid);
+      }
+
+      allow create: if isValidSubmission(incoming());
+      allow read: if isOwner(existing().userId);
+      allow update: if isOwner(existing().userId) && 
+                      incoming().diff(existing()).affectedKeys().hasOnly(['message', 'fullName', 'email']) &&
+                      isValidSubmission(incoming());
+    }
+
+    // User Profiles
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.displayName is string && data.displayName.size() <= 100 &&
+               data.email is string &&
+               data.role == 'member'; // Users can't make themselves Trustees
+      }
+
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId) && isValidUser(incoming()) && incoming().joinedAt == request.time;
+      allow update: if isOwner(userId) && 
+                      incoming().diff(existing()).affectedKeys().hasOnly(['displayName']) &&
+                      isValidUser(incoming());
+    }
+  }
+}

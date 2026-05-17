@@ -1,0 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+  --font-cormorant: "Cormorant Garamond", serif;
+  
+  --color-ink: #1a1a1a;
+  --color-accent: #c5a059;
+  --color-paper: #fdfbf7;
+  --color-gold-light: #e6d5b8;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+  
+  h1, h2, h3 {
+    @apply font-serif tracking-tight font-light;
+  }
+}
+
+.classic-centered {
+  @apply max-w-4xl mx-auto px-6 text-center;
+}
+
+.legal-card {
+  @apply bg-white border border-ink/5 p-8 md:p-12 shadow-sm hover:shadow-xl transition-all duration-700;
+}
+
+.nav-link {
+  @apply relative text-[10px] uppercase tracking-[0.2em] font-semibold text-ink/40 hover:text-ink transition-colors cursor-pointer;
+}
+
+.nav-link.active {
+  @apply text-ink;
+}
+
+.nav-link.active::after {
+  content: '';
+  @apply absolute -bottom-2 left-0 w-full h-[1px] bg-accent;
+}
+
+.section-label {
+  @apply text-[10px] uppercase tracking-[0.4em] font-bold text-accent mb-6 block;
+}
+
+.italic-serif {
+  @apply font-cormorant italic font-light;
+}
+

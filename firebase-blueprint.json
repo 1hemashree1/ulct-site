@@ -1,0 +1,40 @@
+{
+  "entities": {
+    "submission": {
+      "title": "Claim Submission",
+      "description": "Form submission from users reclaiming rights or joining the trust.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "description": "Full legal name of the claimant" },
+        "email": { "type": "string", "format": "email" },
+        "message": { "type": "string" },
+        "claimType": { "type": "string", "enum": ["UCC1", "KC Claim", "Trust Formation", "Other"] },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string", "description": "ID of the authenticated user who submitted" }
+      },
+      "required": ["fullName", "email", "claimType", "createdAt"]
+    },
+    "userProfile": {
+      "title": "User Profile",
+      "description": "Public profile for trust members.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["member", "trustee"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/submissions/{submissionId}": {
+      "schema": "submission",
+      "description": "Collection of claim forms."
+    },
+    "/users/{userId}": {
+      "schema": "userProfile",
+      "description": "User profiles and account settings."
+    }
+  }
+}
